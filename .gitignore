@@ -17,3 +17,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+bocahlabs_website_development_service.html
+bocahlabs-deploy.zip
+*.sql
