@@ -32,8 +32,8 @@
         </div>
 
         {{-- Body Form --}}
-        <form @submit.prevent="submitBriefToWhatsApp()" class="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
-            {{-- Honeypot anti-bot (disembunyikan dari pengguna asli) --}}
+        <form @submit.prevent="submitBriefToWhatsApp()" class="relative p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+            {{-- Honeypot anti-bot (disembunyikan di luar layar agar tetap tidak terlihat pengguna asli) --}}
             <input
                 type="text"
                 name="website"
@@ -41,7 +41,7 @@
                 tabindex="-1"
                 autocomplete="off"
                 aria-hidden="true"
-                class="hidden"
+                class="absolute -left-[9999px] top-auto w-px h-px overflow-hidden opacity-0 pointer-events-none"
             />
 
             {{-- Nama Usaha / Brand --}}
@@ -89,8 +89,8 @@
                                 <input
                                     type="checkbox"
                                     value="{{ $addon->slug }}"
-                                    :checked="selectedAddonSlugs.includes('{{ $addon->slug }}')"
-                                    @change="toggleAddon('{{ $addon->slug }}')"
+                                    :checked="selectedAddonSlugs.includes(@js($addon->slug))"
+                                    @change="toggleAddon(@js($addon->slug))"
                                     class="w-4 h-4 rounded text-brand-600 border-slate-300 dark:border-slate-600 focus:ring-brand-500"
                                 />
                                 <span class="font-medium">{{ $addon->name }}</span>
@@ -113,6 +113,7 @@
                     type="text"
                     maxlength="50"
                     x-model="briefPromoCode"
+                    @input.debounce.400ms="verifyPromoCode()"
                     placeholder="{{ __('site.brief.promo_placeholder') }}"
                     class="w-full px-3.5 py-2.5 rounded-xl text-sm uppercase bg-slate-50 dark:bg-slatebg-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:normal-case placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />

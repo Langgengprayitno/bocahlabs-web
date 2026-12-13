@@ -33,10 +33,13 @@ class ProcessStepResource extends Resource
                     Forms\Components\TextInput::make('icon')
                         ->label('Nama Ikon Lucide')
                         ->required()
+                        ->alphaDash()
+                        ->maxLength(60)
                         ->helperText('Contoh: messages-square, layout-template, code-2, rocket'),
                     Forms\Components\TextInput::make('sort_order')
                         ->label('Urutan')
-                        ->numeric()
+                        ->integer()
+                        ->minValue(0)
                         ->default(1)
                         ->required(),
                     Forms\Components\Toggle::make('is_active')

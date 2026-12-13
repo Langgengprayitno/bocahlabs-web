@@ -28,6 +28,7 @@ class PackageResource extends Resource
                 ->schema([
                     Forms\Components\TextInput::make('slug')
                         ->required()
+                        ->alphaDash()
                         ->maxLength(100)
                         ->unique(ignoreRecord: true),
                     Forms\Components\Select::make('tier')
@@ -43,16 +44,25 @@ class PackageResource extends Resource
                     Forms\Components\TextInput::make('price_min')
                         ->label('Harga Minimum (Angka)')
                         ->numeric()
+                        ->minValue(0)
                         ->required()
                         ->default(0),
                     Forms\Components\TextInput::make('image_path')
                         ->label('Path Gambar')
                         ->required()
+                        ->maxLength(255)
+                        ->regex('/^images\/[a-zA-Z0-9\/._-]+$/')
+                        ->rules(['not_regex:/\.\./'])
+                        ->validationMessages([
+                            'regex' => 'Path gambar harus diawali "images/" dan hanya berisi huruf, angka, titik, garis miring, tanda hubung, atau garis bawah.',
+                            'not_regex' => 'Path gambar tidak boleh mengandung "..".',
+                        ])
                         ->helperText('Contoh: images/packages/compro-mini.webp')
                         ->columnSpanFull(),
                     Forms\Components\TextInput::make('sort_order')
                         ->label('Urutan')
-                        ->numeric()
+                        ->integer()
+                        ->minValue(0)
                         ->default(1)
                         ->required(),
                     Forms\Components\Grid::make(2)

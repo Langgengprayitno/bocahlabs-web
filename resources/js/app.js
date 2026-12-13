@@ -63,10 +63,10 @@ Alpine.data('bocahLabsApp', (config = {}) => ({
     lang: config.lang ?? 'id',
     waNumber: config.waNumber ?? '6285667667059',
     leadsUrl: config.leadsUrl ?? '/leads',
+    verifyPromoUrl: config.verifyPromoUrl ?? '/promo-codes/verify',
     copySuccessText: config.copySuccessText ?? 'Teks pesan berhasil disalin!',
     packages: config.packages ?? [],
     addons: config.addons ?? [],
-    marketingCodes: config.marketingCodes ?? [],
 
     // State navigasi & tampilan
     heroPreviewIdx: 0,
@@ -83,6 +83,8 @@ Alpine.data('bocahLabsApp', (config = {}) => ({
     briefModalOpen: false,
     briefBrandName: '',
     briefPromoCode: '',
+    matchedMarketingCode: null,
+    promoAbortController: null,
     briefHoneypot: '',
     selectedPackageSlug: 'compro-mini',
     selectedAddonSlugs: [],
@@ -140,13 +142,64 @@ Alpine.data('bocahLabsApp', (config = {}) => ({
         return this.addons.filter((a) => this.selectedAddonSlugs.includes(a.slug));
     },
 
-    get matchedMarketingCode() {
+    async verifyPromoCode() {
         const code = this.briefPromoCode.trim().toUpperCase();
-        if (!code) return null;
-        return this.marketingCodes.find((m) => m.code === code) ?? null;
+
+        if (this.promoAbortController) {
+            this.promoAbortController.abort();
+            this.promoAbortController = null;
+        }
+
+        if (!code || !/^[A-Z0-9_-]{1,50}$/.test(code)) {
+            this.matchedMarketingCode = null;
+            return;
+        }
+
+        const controller = new AbortController();
+        this.promoAbortController = controller;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+
+        try {
+            const response = await fetch(this.verifyPromoUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ code }),
+                signal: controller.signal,
+            });
+
+            if (!response.ok) {
+                this.matchedMarketingCode = null;
+                return;
+            }
+
+            const data = await response.json();
+
+            // Abaikan respon lama jika pengunjung sudah mengubah teks input
+            if (this.briefPromoCode.trim().toUpperCase() !== code) {
+                return;
+            }
+
+            if (data.valid) {
+                this.matchedMarketingCode = {
+                    code: data.code,
+                    discount_label: data.discount_label ?? null,
+                };
+                this.$nextTick(() => window.refreshIcons());
+            } else {
+                this.matchedMarketingCode = null;
+            }
+        } catch (error) {
+            if (error?.name !== 'AbortError') {
+                this.matchedMarketingCode = null;
+            }
+        }
     },
 
-    // Format pesan WhatsApp ID & EN persis prototipe + baris Kode Promo opsional
+    // Format pesan WhatsApp ID & EN + baris Kode Promo opsional
     get waMessage() {
         const pkg = this.selectedPackage;
         if (!pkg) return '';

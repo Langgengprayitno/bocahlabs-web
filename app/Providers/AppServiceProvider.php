@@ -10,6 +10,7 @@ use App\Models\Package;
 use App\Models\ProcessStep;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +22,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (app()->isProduction()) {
+            URL::forceScheme('https');
+        }
+
         $clearCache = static function (): void {
             Cache::forget(HomeController::HOME_CACHE_KEY);
         };

@@ -74,7 +74,7 @@
     <meta name="twitter:image" content="{{ $ogImage }}" />
 
     {{-- JSON-LD ProfessionalService --}}
-    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')
@@ -83,10 +83,10 @@
             lang: @js($locale),
             waNumber: @js($waNumber),
             leadsUrl: @js(route('leads.store')),
+            verifyPromoUrl: @js(route('promo-codes.verify')),
             copySuccessText: @js(__('site.brief.copied_toast')),
             packages: @js($packagesPayload),
             addons: @js($addonsPayload),
-            marketingCodes: @js($marketingCodes),
         })"
         @keydown.escape.window="closeAllModals()"
     >

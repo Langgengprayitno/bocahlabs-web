@@ -29,6 +29,24 @@ class LeadResource extends Resource
         return $baru > 0 ? (string) $baru : null;
     }
 
+    /**
+     * Mencegah CSV formula injection (=, +, -, @, tab, carriage return) saat file dibuka di Excel/Sheets.
+     */
+    private static function sanitizeCsvCell(mixed $value): string
+    {
+        $text = str_replace(["\r", "\n"], ' ', (string) ($value ?? ''));
+
+        if ($text === '' || $text === '-') {
+            return $text;
+        }
+
+        if (preg_match('/^[\s]*[=+\-@\t\r]/', $text) === 1) {
+            return "'".$text;
+        }
+
+        return $text;
+    }
+
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -137,7 +155,7 @@ class LeadResource extends Resource
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('gray')
                     ->action(function (): StreamedResponse {
-                        $filename = 'leads-bocahlabs-' . now()->format('Y-m-d') . '.csv';
+                        $filename = 'leads-bocahlabs-'.now()->format('Y-m-d').'.csv';
 
                         return response()->streamDownload(function (): void {
                             $handle = fopen('php://output', 'w');
@@ -152,12 +170,12 @@ class LeadResource extends Resource
                                         fputcsv($handle, [
                                             $lead->id,
                                             $lead->created_at?->format('Y-m-d H:i:s'),
-                                            $lead->brand_name ?? '-',
-                                            $lead->package?->name_id ?? '-',
-                                            strtoupper($lead->lang),
-                                            $lead->status,
-                                            $lead->ip_address ?? '-',
-                                            str_replace(["\r", "\n"], ' ', $lead->message),
+                                            $lead->brand_name ? self::sanitizeCsvCell($lead->brand_name) : '-',
+                                            $lead->package?->name_id ? self::sanitizeCsvCell($lead->package->name_id) : '-',
+                                            self::sanitizeCsvCell(strtoupper($lead->lang)),
+                                            self::sanitizeCsvCell($lead->status),
+                                            $lead->ip_address ? self::sanitizeCsvCell($lead->ip_address) : '-',
+                                            self::sanitizeCsvCell($lead->message),
                                         ]);
                                     }
                                 });
@@ -177,7 +195,7 @@ class LeadResource extends Resource
                             ? "Halo {$record->brand_name}, terima kasih sudah menghubungi BocahLabs!"
                             : 'Halo, terima kasih sudah menghubungi BocahLabs!';
 
-                        return 'https://wa.me/' . $waNumber . '?text=' . rawurlencode($reply);
+                        return 'https://wa.me/'.$waNumber.'?text='.rawurlencode($reply);
                     })
                     ->openUrlInNewTab(),
                 Tables\Actions\EditAction::make(),

@@ -28,15 +28,19 @@ class AddonResource extends Resource
                 ->schema([
                     Forms\Components\TextInput::make('slug')
                         ->required()
+                        ->alphaDash()
                         ->maxLength(100)
                         ->unique(ignoreRecord: true),
                     Forms\Components\TextInput::make('icon')
                         ->label('Nama Ikon Lucide')
                         ->required()
+                        ->alphaDash()
+                        ->maxLength(60)
                         ->helperText('Contoh: pen-tool, map-pin, shield-check'),
                     Forms\Components\TextInput::make('sort_order')
                         ->label('Urutan')
-                        ->numeric()
+                        ->integer()
+                        ->minValue(0)
                         ->default(1)
                         ->required(),
                     Forms\Components\Toggle::make('is_active')
